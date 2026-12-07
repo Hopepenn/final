@@ -54,55 +54,13 @@
 
 以下為本階段分析使用的程式範例，需在 Colab 上傳 Excel 後執行並自行理解。
 
-### 1. 讀取 Excel
 
-```python
-import pandas as pd
-sheets = pd.read_excel('course大一上.xlsx', sheet_name=None)
-required = sheets['Required']
-```
 
-將所有工作表讀成 DataFrame，並取出必修課表。
 
-### 2. 判斷衝堂
 
-```python
-def check_conflict(course):
-    for _, r in required.iterrows():
-        if course['星期'] == r['星期']:
-            if (course['起始節次'] <= r['結束節次'] and
-                course['結束節次'] >= r['起始節次']):
-                return True
-    return False
-```
 
-星期相同且節次區間重疊時回傳 True，否則回傳 False。
 
-### 3. 統計與繪圖
 
-```python
-import matplotlib.pyplot as plt
-rows = []
-for name in ['PE', 'Elective', 'Liberal', 'foreign language']:
-    df = sheets[name].copy()
-    if name == 'PE':
-        df = df[~df['備註'].isin(['進修部', '馬祖校區', '特殊班', '限女生'])].copy()
-    df['衝堂'] = df.apply(check_conflict, axis=1)
-    rows.append([name, len(df), (~df['衝堂']).sum()])
-summary = pd.DataFrame(rows, columns=['Category', 'Total', 'Available']).set_index('Category')
-summary['Freedom'] = summary['Available'] / summary['Total'] * 100
-summary[['Total', 'Available']].plot.bar(rot=0)
-plt.show()
-summary['Freedom'].plot.bar(rot=0)
-plt.ylabel('Timetable freedom (%)')
-plt.show()
-```
-
-逐類統計原始分析數量與不衝堂數量，再計算百分比並繪製長條圖。
-
-## How I Used GenAI
-
-我使用 ChatGPT 討論如何將方格課表轉成 Excel 資料表，以及如何利用 Pandas 讀取工作表。第一階段的分析程式、結果與 README 草稿由 AI 協助產生，後續需自行在 Colab 執行、核對並理解程式。
 
 ## What I Learned
 
